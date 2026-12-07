@@ -1,0 +1,59 @@
+-- Practical 1: RETAIL database schema (DDL)
+CREATE DATABASE IF NOT EXISTS retail;
+USE retail;
+-- ##
+-- 1. Customers table
+CREATE TABLE Customers (
+    customer_id INT PRIMARY KEY,
+    first_name  VARCHAR(50) NOT NULL,
+    last_name   VARCHAR(50) NOT NULL,
+    email       VARCHAR(100) UNIQUE
+);
+-- ##
+-- 4. Product table (created before Orders so the foreign key can reference it)
+CREATE TABLE Product (
+    Product_id   INT PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL,
+    unit_price   DECIMAL(10,2) NOT NULL
+);
+-- ##
+-- 2 & 3. Orders table with foreign keys and CHECK constraint on status
+CREATE TABLE Orders (
+    order_id     INT PRIMARY KEY,
+    customer_id  INT NOT NULL,
+    product_id   INT NOT NULL,
+    order_date   DATE NOT NULL,
+    total_amount DECIMAL(10,2),
+    status       VARCHAR(20),
+    CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES Customers(customer_id),
+    CONSTRAINT fk_orders_product  FOREIGN KEY (product_id)  REFERENCES Product(Product_id),
+    CONSTRAINT chk_orders_status  CHECK (status IN ('Completed', 'Pending', 'Cancelled'))
+);
+-- ##
+-- 4. DEFAULT constraint: status becomes 'Pending' when not supplied
+ALTER TABLE Orders ALTER status SET DEFAULT 'Pending';
+-- ##
+SHOW TABLES;
+DESC Customers;
+DESC Product;
+DESC Orders;
+-- ##
+-- Testing the constraints
+INSERT INTO Customers VALUES (1, 'Rahul', 'Sharma', 'rahul.sharma@example.com'),
+                             (2, 'Sneha', 'Patil',  'sneha.patil@example.com');
+INSERT INTO Product VALUES (101, 'Laptop', 55000.00), (102, 'Headphones', 1500.00);
+INSERT INTO Orders VALUES (1001, 1, 101, '2026-08-16', 55000.00, 'Completed');
+INSERT INTO Orders (order_id, customer_id, product_id, order_date, total_amount)
+VALUES (1002, 2, 102, '2026-08-16', 3000.00);
+SELECT * FROM Orders;
+-- ##
+-- Customer 99 does not exist: rejected by the foreign key
+INSERT INTO Orders VALUES (1003, 99, 101, '2026-08-16', 55000.00, 'Pending');
+-- Product 999 does not exist: rejected by the foreign key
+INSERT INTO Orders VALUES (1004, 1, 999, '2026-08-16', 100.00, 'Pending');
+-- Invalid status: rejected by the CHECK constraint
+INSERT INTO Orders VALUES (1005, 1, 102, '2026-08-16', 1500.00, 'Shipped');
+-- Duplicate email: rejected by the UNIQUE constraint
+INSERT INTO Customers VALUES (3, 'Amit', 'Verma', 'rahul.sharma@example.com');
+-- Empty first name: rejected by NOT NULL
+INSERT INTO Customers VALUES (4, NULL, 'Verma', 'amit.verma@example.com');
