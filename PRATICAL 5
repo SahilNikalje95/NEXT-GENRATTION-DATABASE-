@@ -1,0 +1,69 @@
+#!/bin/bash
+# Practical 5: HDFS shell commands
+# Set SEAT to your own seat number
+SEAT=1234567
+# 1. Starting the NameNode and DataNode daemons
+hdfs --daemon start namenode
+hdfs --daemon start datanode
+ps -C java -o pid=,args= | sed -E 's/^ *([0-9]+) .*-Dproc_([a-z]+).*/\1 \2/'
+# 2. Hadoop version
+hadoop version
+# 3. Running nodes and the dfsadmin report
+ps -C java -o pid=,args= | sed -E 's/^ *([0-9]+) .*-Dproc_([a-z]+).*/\1 \2/'
+hdfs dfsadmin -report
+# 4. Listing the Hadoop home directory
+hdfs dfs -mkdir -p /user/hadoop
+hdfs dfs -ls /
+hdfs dfs -ls /user/hadoop
+# 5. Creating the BIGDATA-seatno directory
+hdfs dfs -mkdir BIGDATA-$SEAT
+hdfs dfs -ls
+# 6. View the Hadoop home directory on the web UI: http://localhost:9870 > Utilities > Browse the file system
+# 7. Creating the MYROLL-seatno sub-directory
+hdfs dfs -mkdir BIGDATA-$SEAT/MYROLL-$SEAT
+hdfs dfs -ls BIGDATA-$SEAT
+# 8. Creating an empty file with touchz
+hdfs dfs -touchz BIGDATA-$SEAT/PRACTICAL-$SEAT.txt
+hdfs dfs -ls BIGDATA-$SEAT
+# 9. Recursive listing of the BIGDATA directory
+hdfs dfs -ls -R BIGDATA-$SEAT
+# 10. Creating practical-seatno.txt in the home directory
+hdfs dfs -touchz practical-$SEAT.txt
+hdfs dfs -ls practical-$SEAT.txt
+# 11. Viewing file contents with -cat
+hdfs dfs -cat BIGDATA-$SEAT/PRACTICAL-$SEAT.txt
+hdfs dfs -cat practical-$SEAT.txt
+# 12. Appending tips.csv to the empty file
+hdfs dfs -appendToFile tips.csv practical-$SEAT.txt
+hdfs dfs -cat practical-$SEAT.txt
+# 13. Copying bank.csv from the local file system to HDFS
+hdfs dfs -copyFromLocal bank.csv bank.csv
+hdfs dfs -ls
+hdfs dfs -cat bank.csv
+# 14. Copying a file from HDFS to the local file system
+hdfs dfs -copyToLocal practical-$SEAT.txt /tmp/p5local/
+ls -l /tmp/p5local
+# 15. Creating folder_1 and folder_2
+hdfs dfs -mkdir folder_1 folder_2
+hdfs dfs -ls
+# 16. Copying the practical file into folder_1
+hdfs dfs -cp practical-$SEAT.txt folder_1/
+hdfs dfs -ls folder_1
+# 17. Moving the practical file into folder_2
+hdfs dfs -mv practical-$SEAT.txt folder_2/
+hdfs dfs -ls folder_2
+# 18. Deleting the file in folder_1 without using the trash
+hdfs dfs -rm -skipTrash folder_1/practical-$SEAT.txt
+hdfs dfs -ls folder_1
+# 19. Removing the empty directory folder_1
+hdfs dfs -rmdir folder_1
+hdfs dfs -ls
+# 20. Moving a file to the trash and emptying the trash
+hdfs dfs -rm bank.csv
+hdfs dfs -ls -R .Trash
+hdfs dfs -expunge -immediate
+hdfs dfs -ls .Trash
+# 21. Size of the home directory in KB and MB
+hdfs dfs -du -s -h /user/hadoop
+hdfs dfs -du /user/hadoop | awk '{printf "%10.2f KB  %8.4f MB  %s\n", $1/1024, $1/1048576, $3}'
+hdfs dfs -du -h /user/hadoop
