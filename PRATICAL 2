@@ -1,0 +1,50 @@
+-- Practical 2: SELECT queries on the bank marketing dataset (banking.csv)
+-- ##
+CREATE DATABASE IF NOT EXISTS bankdb;
+USE bankdb;
+CREATE TABLE bank (
+    age INT, job VARCHAR(20), marital VARCHAR(10), education VARCHAR(25),
+    `default` VARCHAR(10), housing VARCHAR(10), loan VARCHAR(10), contact VARCHAR(10),
+    month CHAR(3), day_of_week CHAR(3), duration INT, campaign INT, pdays INT,
+    previous INT, poutcome VARCHAR(15), emp_var_rate DECIMAL(4,1),
+    cons_price_idx DECIMAL(6,3), cons_conf_idx DECIMAL(4,1), euribor3m DECIMAL(5,3),
+    nr_employed DECIMAL(6,1), y TINYINT
+);
+LOAD DATA LOCAL INFILE 'banking.csv' INTO TABLE bank
+FIELDS TERMINATED BY ',' LINES TERMINATED BY '\r\n' IGNORE 1 LINES;
+-- ##
+SELECT COUNT(*) AS total_customers FROM bank;
+-- ##
+DESC bank;
+-- ##
+SELECT age, job, marital, education, housing, loan, y FROM bank LIMIT 10;
+-- ##
+SELECT DISTINCT job FROM bank ORDER BY job;
+-- ##
+SELECT age, job, marital, duration FROM bank
+WHERE age > 60 AND y = 1
+ORDER BY duration DESC LIMIT 10;
+-- ##
+SELECT job, COUNT(*) AS customers FROM bank
+GROUP BY job ORDER BY customers DESC;
+-- ##
+SELECT education, ROUND(AVG(age), 1) AS avg_age, ROUND(AVG(duration), 1) AS avg_call_secs
+FROM bank GROUP BY education ORDER BY avg_age DESC;
+-- ##
+SELECT marital, COUNT(*) AS customers, SUM(y) AS subscribed,
+       ROUND(100 * AVG(y), 2) AS subscription_pct
+FROM bank GROUP BY marital;
+-- ##
+SELECT month, COUNT(*) AS calls, SUM(y) AS subscribed FROM bank
+GROUP BY month HAVING COUNT(*) > 2000 ORDER BY calls DESC;
+-- ##
+SELECT age, job, education, campaign FROM bank
+WHERE job IN ('student', 'retired') AND education LIKE 'university%'
+  AND campaign BETWEEN 3 AND 5 LIMIT 10;
+-- ##
+SELECT MIN(age) AS youngest, MAX(age) AS oldest, ROUND(AVG(age), 2) AS average_age,
+       MAX(duration) AS longest_call_secs FROM bank;
+-- ##
+SELECT age, job, duration FROM bank
+WHERE duration > (SELECT AVG(duration) FROM bank) * 5
+ORDER BY duration DESC LIMIT 10;
