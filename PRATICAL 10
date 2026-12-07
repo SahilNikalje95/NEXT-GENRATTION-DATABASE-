@@ -1,0 +1,37 @@
+// Practical 10: Product, Order and Item in Neo4j
+// Product table
+CREATE (:Product {pid: 'p01', pname: 'soap', comp_name: 'lux', cost: 20}),
+       (:Product {pid: 'p02', pname: 'shampoo', comp_name: 'pantene', cost: 50}),
+       (:Product {pid: 'p03', pname: 'toothpaste', comp_name: 'colgate', cost: 100});
+// Order table
+CREATE (:Order {orderid: 'ord1', pid: 'p01', qty: 5}),
+       (:Order {orderid: 'ord2', pid: 'p01', qty: 2}),
+       (:Order {orderid: 'ord3', pid: 'p02', qty: 2}),
+       (:Order {orderid: 'ord4', pid: 'p01', qty: 1}),
+       (:Order {orderid: 'ord5', pid: 'p02', qty: 2}),
+       (:Order {orderid: 'ord6', pid: 'p04', qty: 5}),
+       (:Order {orderid: 'ord7', pid: 'p05', qty: 2});
+// Item table
+CREATE (:Item {item_id: 'IT01', item_name: 'TV', price: 23000, qty: 10, category: 'Entertainment'}),
+       (:Item {item_id: 'IT02', item_name: 'DVD', price: 2000, qty: 10, category: 'Entertainment'}),
+       (:Item {item_id: 'IT03', item_name: 'Pen Drive', price: 350, qty: 35, category: 'Storage'}),
+       (:Item {item_id: 'IT04', item_name: 'IPOD', price: 4500, qty: 20, category: 'Entertainment'}),
+       (:Item {item_id: 'IT05', item_name: 'Mobile', price: 8000, qty: 30, category: 'Communication'}),
+       (:Item {item_id: 'IT06', item_name: 'Book', price: 700, qty: 2000, category: 'Education'});
+// 1. Name and unit price of the products
+MATCH (p:Product) RETURN p.pname AS name, p.cost AS unit_price;
+// 2. Products with price more than or equal to 50
+MATCH (p:Product) WHERE p.cost >= 50 RETURN p.pname AS name, p.cost AS unit_price;
+// 3. Product name, order id and quantity ordered
+MATCH (o:Order), (p:Product) WHERE o.pid = p.pid
+RETURN p.pname AS product_name, o.orderid AS order_id, o.qty AS quantity ORDER BY order_id;
+// 4. Number of items in each category
+MATCH (i:Item) RETURN i.category AS category, count(i) AS number_of_items;
+// 5. Average qty of items available for category Entertainment
+MATCH (i:Item) WHERE i.category = 'Entertainment' RETURN avg(i.qty) AS average_qty;
+// 6. Relationship between product and order (visualised in Neo4j Browser)
+MATCH (o:Order), (p:Product) WHERE o.pid = p.pid
+CREATE (o)-[r:CONTAINS {qty: o.qty}]->(p) RETURN count(r) AS relationships_created;
+MATCH (o:Order)-[r:CONTAINS]->(p:Product) RETURN o, r, p;
+// 7. Graph of the item table (visualised in Neo4j Browser)
+MATCH (i:Item) RETURN i;
