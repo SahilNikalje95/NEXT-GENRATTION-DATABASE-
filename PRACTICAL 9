@@ -1,0 +1,25 @@
+create_namespace 'order'
+list_namespace
+create 'order:customer', 'Customers', 'Product'
+list_namespace_tables 'order'
+put 'order:customer', 'C01', 'Customers:customer_name', 'Sam Singh'
+put 'order:customer', 'C01', 'Customers:city', 'Bangalore'
+put 'order:customer', 'C01', 'Product:product_name', 'Mike'
+put 'order:customer', 'C01', 'Product:price', '500'
+put 'order:customer', 'C02', 'Customers:customer_name', 'Arijit Chauhan'
+put 'order:customer', 'C02', 'Customers:city', 'Goa'
+put 'order:customer', 'C02', 'Product:product_name', 'Speakers'
+put 'order:customer', 'C02', 'Product:price', '1500'
+put 'order:customer', 'C03', 'Customers:customer_name', 'Rajesh Sinha'
+put 'order:customer', 'C03', 'Customers:city', 'Mumbai'
+put 'order:customer', 'C03', 'Product:product_name', 'Pen drive'
+put 'order:customer', 'C03', 'Product:price', '1000'
+put 'order:customer', 'C04', 'Customers:customer_name', 'Rupesh Mahanti'
+put 'order:customer', 'C04', 'Customers:city', 'Goa'
+put 'order:customer', 'C04', 'Product:product_name', 'Mouse'
+put 'order:customer', 'C04', 'Product:price', '3500'
+scan 'order:customer'
+scan 'order:customer', {COLUMNS => ['Customers:customer_name', 'Customers:city']}
+scan 'order:customer', {LIMIT => 2}
+scan 'order:customer', {FILTER => "SingleColumnValueFilter('Product', 'price', =, 'regexstring:^[1-9][0-9]{3,}$', true, true) AND SingleColumnValueFilter('Product', 'price', !=, 'binary:1000', true, true) AND QualifierFilter(=, 'binary:product_name')"}
+scan 'order:customer', {STARTROW => 'C02', STOPROW => 'C04'}
