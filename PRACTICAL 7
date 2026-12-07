@@ -1,0 +1,31 @@
+-- Practical 7: Hive tables
+-- Run with: hive -f hive_practical7.sql
+-- Input files are loaded from the current directory (LOCAL) and from HDFS.
+-- Task 1: managed (internal) table; Hive owns schema and data
+-- Hive 4 stores plain tables as external unless they are transactional, so insert-only ACID keeps it managed
+DROP TABLE IF EXISTS managed_employees;
+CREATE TABLE managed_employees (
+  emp_id INT,
+  emp_name STRING,
+  salary DOUBLE
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+TBLPROPERTIES ('transactional'='true', 'transactional_properties'='insert_only');
+LOAD DATA LOCAL INPATH 'employees.csv' OVERWRITE INTO TABLE managed_employees;
+SELECT * FROM managed_employees;
+-- Task 2: external table; Hive only manages metadata, data stays in HDFS
+CREATE EXTERNAL TABLE IF NOT EXISTS external_web_logs (
+  log_id BIGINT,
+  ip_address STRING,
+  request_path STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY '|'
+STORED AS TEXTFILE
+LOCATION '/data/logs/raw_web/';
+SELECT * FROM external_web_logs;
+-- Show table type and location (EXTERNAL vs MANAGED)
+DESCRIBE FORMATTED managed_employees;
+DESCRIBE FORMATTED external_web_logs;
