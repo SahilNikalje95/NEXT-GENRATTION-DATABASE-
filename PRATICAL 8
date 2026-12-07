@@ -1,0 +1,35 @@
+-- Practical 8: Partitioning in Hive
+-- Staging table holding the raw comma-separated data
+DROP TABLE IF EXISTS raw_sales;
+CREATE TABLE raw_sales (
+  sale_id INT,
+  product STRING,
+  amount DOUBLE,
+  country_code STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+LOAD DATA LOCAL INPATH 'raw_sales.txt' OVERWRITE INTO TABLE raw_sales;
+SELECT * FROM raw_sales;
+-- Partitioned table; country is the partition key, not a regular column
+DROP TABLE IF EXISTS sales_reporting;
+CREATE TABLE sales_reporting (
+  sale_id INT,
+  product STRING,
+  amount DOUBLE
+)
+PARTITIONED BY (country STRING)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+-- Configuration properties needed for dynamic partitioning
+SET hive.exec.dynamic.partition=true;
+SET hive.exec.dynamic.partition.mode=nonstrict;
+-- The last selected column supplies the partition value
+INSERT OVERWRITE TABLE sales_reporting PARTITION (country)
+SELECT sale_id, product, amount, country_code
+FROM raw_sales;
+SHOW PARTITIONS sales_reporting;
+SELECT * FROM sales_reporting;
+SELECT * FROM sales_reporting WHERE country = 'IN';
