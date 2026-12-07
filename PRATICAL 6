@@ -1,0 +1,11 @@
+- Word count on Never_Stop.txt (read from HDFS) using Pig Latin, run as MapReduce jobs.
+lines = LOAD '/user/hadoop/Never_Stop.txt' USING TextLoader() AS (line:chararray);
+-- lower-case the text and replace everything except letters and apostrophes with spaces
+cleaned = FOREACH lines GENERATE REPLACE(LOWER(line), '[^a-z’]+', ' ') AS text;
+words = FOREACH cleaned GENERATE FLATTEN(TOKENIZE(text)) AS word;
+words = FILTER words BY word IS NOT NULL;
+grouped = GROUP words BY word;
+counts = FOREACH grouped GENERATE group AS word, COUNT(words) AS total;
+ordered = ORDER counts BY total DESC, word ASC;
+STORE ordered INTO '/user/hadoop/Never_Stop_wordcount' USING PigStorage('\t');
+DUMP ordered;
